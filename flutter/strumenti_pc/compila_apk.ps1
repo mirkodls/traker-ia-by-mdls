@@ -10,7 +10,7 @@ $Firma = Join-Path $Radice 'firma-backup'
 $FileFirma = Join-Path $Firma 'firma.properties'
 $Chiave = Join-Path $Firma 'traker-ia.jks'
 $Log = Join-Path $App 'compila_apk.txt'
-$Versione = '2.3.0'
+$Versione = '2.3.1'
 $Uscita = Join-Path $App 'build\app\outputs\flutter-apk\app-release.apk'
 # Impronta SHA-256 della chiave vera (firma-backup\LEGGIMI.txt).
 $ImprontaInizio = 'e3bd59'
