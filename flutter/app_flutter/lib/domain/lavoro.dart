@@ -29,5 +29,6 @@ List<Periodo> periodiLavoro(Iterable<Evento> eventi, DateTime fino) {
 }
 
 /// Vero se [t] cade dentro un periodo di lavoro.
-bool inLavoro(List<Periodo> periodi, DateTime t) =>
-    periodi.any((Periodo p) => !t.isBefore(p.inizio) && t.isBefore(p.fine));
+bool inLavoro(List<Periodo> periodi, DateTime t) => periodi.any(
+  (Periodo p) => !t.isBefore(p.inizio) && t.isBefore(p.fine),
+);

@@ -16,12 +16,13 @@ Lettura l(
   String skill = '',
   bool? alPc,
   String gestore = gestoreAnthropic,
-}) => Lettura(
-  ora: t(ora),
-  sett: sett,
-  sess: sess,
-  modelli: modelli,
-  skill: skill,
-  alPc: alPc,
-  gestore: gestore,
-);
+}) =>
+    Lettura(
+      ora: t(ora),
+      sett: sett,
+      sess: sess,
+      modelli: modelli,
+      skill: skill,
+      alPc: alPc,
+      gestore: gestore,
+    );

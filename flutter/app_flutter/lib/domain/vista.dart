@@ -144,7 +144,8 @@ class StatoVista {
   }
 
   /// Spunta nel menu Vista = sezione che si vede ora.
-  bool spuntata(Sezione s) => mostra().any(((Sezione, bool) x) => x.$1 == s);
+  bool spuntata(Sezione s) =>
+      mostra().any(((Sezione, bool) x) => x.$1 == s);
 
   /// Accende/spegne una sezione nel menu Vista.
   StatoVista cambiaVisibile(Sezione s) {
@@ -217,8 +218,7 @@ List<PostoTasto> disponi(List<List<int>> gruppi, int larg, {int spazio = 4}) {
     if (ws.isEmpty) {
       continue;
     }
-    final int tot =
-        ws.fold(0, (int s, int w) => s + w) + spazio * (ws.length - 1);
+    final int tot = ws.fold(0, (int s, int w) => s + w) + spazio * (ws.length - 1);
     if (g > 0 && x > 0) {
       if (x + spazio * 3 + tot <= larg) {
         int x0 = larg - tot;

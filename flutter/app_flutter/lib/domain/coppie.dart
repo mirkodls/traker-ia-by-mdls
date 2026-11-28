@@ -94,9 +94,7 @@ List<Quota> quote(
 }) {
   final List<Quota> out = <Quota>[];
   for (final Coppia c in coppie(letture, campo)) {
-    final DateTime ini = da == null
-        ? c.partenza.ora
-        : piuTardi(c.partenza.ora, da);
+    final DateTime ini = da == null ? c.partenza.ora : piuTardi(c.partenza.ora, da);
     final DateTime fin = a == null ? c.arrivo.ora : piuPresto(c.arrivo.ora, a);
     final double q = sovrapposizione(ini, fin, periodi);
     if (q > 0) {
@@ -141,7 +139,8 @@ double? ritmo(
   Campo campo, {
   DateTime? da,
   DateTime? a,
-}) => ritmoOre(letture, campo, da: da, a: a).ritmo;
+}) =>
+    ritmoOre(letture, campo, da: da, a: a).ritmo;
 
 /// Ore di letture usate dal ritmo nel periodo [da, a].
 double oreContate(
@@ -149,4 +148,5 @@ double oreContate(
   Campo campo, {
   DateTime? da,
   DateTime? a,
-}) => ritmoOre(letture, campo, da: da, a: a).ore;
+}) =>
+    ritmoOre(letture, campo, da: da, a: a).ore;

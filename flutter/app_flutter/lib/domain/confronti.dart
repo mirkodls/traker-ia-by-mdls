@@ -79,19 +79,10 @@ ConfrontoNota confrontoNota(
   List<Periodo>? usa;
   FiltroLavoro filtro = FiltroLavoro.nessuno;
   if (periodi != null) {
-    final double hp = ritmoOre(
-      letture,
-      campo,
-      da: ini,
-      a: marcatore,
-      periodi: periodi,
-    ).ore;
-    final double hd = ritmoOre(
-      letture,
-      campo,
-      da: marcatore,
-      periodi: periodi,
-    ).ore;
+    final double hp =
+        ritmoOre(letture, campo, da: ini, a: marcatore, periodi: periodi).ore;
+    final double hd =
+        ritmoOre(letture, campo, da: marcatore, periodi: periodi).ore;
     if (hp <= 0 || hd <= 0) {
       filtro = FiltroLavoro.tutto;
     } else {
@@ -99,13 +90,7 @@ ConfrontoNota confrontoNota(
       filtro = FiltroLavoro.lavoro;
     }
   }
-  final RitmoOre p = ritmoOre(
-    letture,
-    campo,
-    da: ini,
-    a: marcatore,
-    periodi: usa,
-  );
+  final RitmoOre p = ritmoOre(letture, campo, da: ini, a: marcatore, periodi: usa);
   final RitmoOre d = ritmoOre(letture, campo, da: marcatore, periodi: usa);
   return ConfrontoNota(
     orePrima: p.ore,
@@ -219,10 +204,7 @@ String testoClassifica(List<VoceClassifica> cl) {
     return Testi.classificaVuota;
   }
   final String voci = cl
-      .map(
-        (VoceClassifica v) =>
-            '${v.modello} ${numero(v.ritmo)} (${testoOre(v.ore)})',
-      )
+      .map((VoceClassifica v) => '${v.modello} ${numero(v.ritmo)} (${testoOre(v.ore)})')
       .join('  ·  ');
   return Testi.classifica(voci);
 }
@@ -232,20 +214,22 @@ String testoPresenza(double? pc, double? auto) =>
     Testi.presenza(numero(pc), numero(auto));
 
 /// Spiegazione del numero "prima".
-String spiegaPrima(ConfrontoNota c) => Testi.spiegaPrima(
-  quandoData(c.da),
-  quandoData(c.nota),
-  testoOre(c.orePrima),
-  testoFiltro(c.filtro),
-);
+String spiegaPrima(ConfrontoNota c) =>
+    Testi.spiegaPrima(
+      quandoData(c.da),
+      quandoData(c.nota),
+      testoOre(c.orePrima),
+      testoFiltro(c.filtro),
+    );
 
 /// Spiegazione del numero "dopo".
-String spiegaDopo(ConfrontoNota c, DateTime fine) => Testi.spiegaDopo(
-  quandoData(c.nota),
-  quandoData(fine),
-  testoOre(c.oreDopo),
-  testoFiltro(c.filtro),
-);
+String spiegaDopo(ConfrontoNota c, DateTime fine) =>
+    Testi.spiegaDopo(
+      quandoData(c.nota),
+      quandoData(fine),
+      testoOre(c.oreDopo),
+      testoFiltro(c.filtro),
+    );
 
 /// Spiegazione di una combinazione (A o B).
 String spiegaCombo(String nome, Combo k, Periodo? periodo, double? ore) {

@@ -118,34 +118,34 @@ void main() {
     await a.salvaImpostazione('minuti', '10');
     await a.salvaImpostazione('minuti', '6');
     expect(await a.impostazione('minuti'), '6');
-    await expectLater(a.salvaImpostazione('cookie', 'x'), throwsArgumentError);
+    await expectLater(
+      a.salvaImpostazione('cookie', 'x'),
+      throwsArgumentError,
+    );
     await expectLater(a.impostazione('Token_x'), throwsArgumentError);
   });
 
-  test(
-    'import cartella Python: conta e niente doppioni al secondo giro',
-    () async {
-      final Directory d = Directory.systemTemp.createTempSync('traker_imp');
-      addTearDown(() => d.deleteSync(recursive: true));
-      final String s = Platform.pathSeparator;
-      File('${d.path}${s}letture.csv').writeAsStringSync(
-        'ora;settimanale;sessione;fonte;al_pc;lavoro;modelli;skill\n'
-        '2026-11-10 20:00;0;;iniziale;;0;;\n'
-        '2026-11-11 17:12;21;14;manuale;;0;;\n'
-        'rotta;1;2;auto;;0;;\n',
-      );
-      File('${d.path}${s}eventi.csv').writeAsStringSync(
-        'ora;tipo;testo\n2026-11-10 20:00;reset;reset settimanale\n',
-      );
-      final EsitoImport e1 = await importaCartellaPython(a, d.path);
-      expect(e1.fileTrovati, 2);
-      expect(e1.lettureNuove, 2);
-      expect(e1.eventiNuovi, 1);
-      expect(e1.scartate, 1);
-      final EsitoImport e2 = await importaCartellaPython(a, d.path);
-      expect(e2.lettureNuove + e2.eventiNuovi, 0);
-    },
-  );
+  test('import cartella Python: conta e niente doppioni al secondo giro', () async {
+    final Directory d = Directory.systemTemp.createTempSync('traker_imp');
+    addTearDown(() => d.deleteSync(recursive: true));
+    final String s = Platform.pathSeparator;
+    File('${d.path}${s}letture.csv').writeAsStringSync(
+      'ora;settimanale;sessione;fonte;al_pc;lavoro;modelli;skill\n'
+      '2026-11-10 20:00;0;;iniziale;;0;;\n'
+      '2026-11-11 17:12;21;14;manuale;;0;;\n'
+      'rotta;1;2;auto;;0;;\n',
+    );
+    File('${d.path}${s}eventi.csv').writeAsStringSync(
+      'ora;tipo;testo\n2026-11-10 20:00;reset;reset settimanale\n',
+    );
+    final EsitoImport e1 = await importaCartellaPython(a, d.path);
+    expect(e1.fileTrovati, 2);
+    expect(e1.lettureNuove, 2);
+    expect(e1.eventiNuovi, 1);
+    expect(e1.scartate, 1);
+    final EsitoImport e2 = await importaCartellaPython(a, d.path);
+    expect(e2.lettureNuove + e2.eventiNuovi, 0);
+  });
 
   test('import cartella mancante: zero file', () async {
     final EsitoImport e = await importaCartellaPython(a, 'non_esiste_xyz');

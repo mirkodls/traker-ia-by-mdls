@@ -39,9 +39,8 @@ String etichetta(Combo c) {
   if (c.modelli.isEmpty && c.skill.isEmpty) {
     return Testi.nonSegnato;
   }
-  final String mm = c.modelli.isEmpty
-      ? Testi.nessunModello
-      : c.modelli.replaceAll('|', ' + ');
+  final String mm =
+      c.modelli.isEmpty ? Testi.nessunModello : c.modelli.replaceAll('|', ' + ');
   return c.skill.isEmpty ? mm : '$mm  ·  ${c.skill.replaceAll('|', ' + ')}';
 }
 
@@ -73,10 +72,8 @@ Map<Combo, RitmoCombo> ritmoPerCombinazione(
   for (final Campo campo in Campo.values) {
     final int o = campo == Campo.sett ? 0 : 2;
     for (final Quota q in quote(letture, campo, periodi: periodi)) {
-      final List<double> r = acc.putIfAbsent(
-        comboDi(q.arrivo),
-        () => <double>[0, 0, 0, 0],
-      );
+      final List<double> r =
+          acc.putIfAbsent(comboDi(q.arrivo), () => <double>[0, 0, 0, 0]);
       r[o] += q.punti;
       r[o + 1] += q.ore;
     }
@@ -140,8 +137,7 @@ List<VoceClassifica> classificaModelli(
   }
   final List<VoceClassifica> out = <VoceClassifica>[
     for (final MapEntry<String, List<double>> e in tab.entries)
-      if (e.value[1] > 0)
-        VoceClassifica(e.key, e.value[1], e.value[0] / e.value[1]),
+      if (e.value[1] > 0) VoceClassifica(e.key, e.value[1], e.value[0] / e.value[1]),
   ];
   out.sort((VoceClassifica a, VoceClassifica b) {
     final int c = b.ritmo.compareTo(a.ritmo);

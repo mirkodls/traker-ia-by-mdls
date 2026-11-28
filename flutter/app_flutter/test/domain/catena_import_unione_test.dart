@@ -69,10 +69,7 @@ void main() {
         ),
       ),
     );
-    await expectLater(
-      leggiCatena(<LettoreUso>[]),
-      throwsA(isA<ErroreLettura>()),
-    );
+    await expectLater(leggiCatena(<LettoreUso>[]), throwsA(isA<ErroreLettura>()));
   });
 
   test('avviso dopo 2 giri falliti, una volta', () {
@@ -87,15 +84,17 @@ void main() {
   });
 
   test('csv con virgolette e righe vuote', () {
-    expect(leggiCsv('﻿a;b\r\n"x;1";"di ""lui"""\n\n'), <List<String>>[
-      <String>['a', 'b'],
-      <String>['x;1', 'di "lui"'],
-    ]);
+    expect(
+      leggiCsv('﻿a;b\r\n"x;1";"di ""lui"""\n\n'),
+      <List<String>>[
+        <String>['a', 'b'],
+        <String>['x;1', 'di "lui"'],
+      ],
+    );
   });
 
   test('import letture: colonne vecchie e righe rotte', () {
-    const String csv =
-        'ora;settimanale;sessione;fonte\n'
+    const String csv = 'ora;settimanale;sessione;fonte\n'
         '2026-11-11 17:12;21;14;iniziale\n'
         '2026-11-11 21:13;25;;\n'
         'rotta;1;2;auto\n'
@@ -110,8 +109,7 @@ void main() {
   });
 
   test('import letture: colonne nuove', () {
-    const String csv =
-        'ora;settimanale;sessione;fonte;al_pc;lavoro;modelli;skill\n'
+    const String csv = 'ora;settimanale;sessione;fonte;al_pc;lavoro;modelli;skill\n'
         '2026-11-12 10:00;30;5;auto;1;1;Opus;caveman\n';
     final Lettura x = importaLetture(csv).voci.single;
     expect(x.alPc, isTrue);
@@ -121,8 +119,7 @@ void main() {
   });
 
   test('import eventi', () {
-    const String csv =
-        'ora;tipo;testo\n'
+    const String csv = 'ora;tipo;testo\n'
         '2026-11-11 17:30;nota;modifiche risparmio token\n'
         '2026-11-11 18:00;inizio;\n'
         '2026-11-11 19:00;boh;x\n';
