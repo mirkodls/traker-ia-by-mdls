@@ -61,7 +61,9 @@ void main() {
   });
 
   test('frasi cosa dicono i dati', () {
-    expect(frasi(<Lettura>[], reset, t('2026-11-13 12:00')), <String>[Testi.nessunDato]);
+    expect(frasi(<Lettura>[], reset, t('2026-11-13 12:00')), <String>[
+      Testi.nessunDato,
+    ]);
     final List<Lettura> d = <Lettura>[
       l('2026-11-13 10:00', 50, null),
       l('2026-11-13 12:00', 60, null),
@@ -101,7 +103,11 @@ void main() {
     final List<Periodo> solo = <Periodo>[
       (inizio: t('2026-11-11 08:00'), fine: t('2026-11-11 09:00')),
     ];
-    final ConfrontoNota c2 = confrontoNota(d, t('2026-11-11 10:00'), periodi: solo);
+    final ConfrontoNota c2 = confrontoNota(
+      d,
+      t('2026-11-11 10:00'),
+      periodi: solo,
+    );
     expect(c2.filtro, FiltroLavoro.tutto);
     expect(c2.oreDopo, closeTo(4, 1e-9));
     expect(testoFiltro(c2.filtro), Testi.nessunLavoro);
@@ -137,7 +143,10 @@ void main() {
       'Classifica modelli (dal più vorace): Opus 0,87 (2,0 h)',
     );
     expect(spiegaVerdetto(Verdetto.sceso), startsWith('SCESO'));
-    expect(spiegaCombo('A', comboVuota, p, 6), contains(Testi.spiegaNonSegnato));
+    expect(
+      spiegaCombo('A', comboVuota, p, 6),
+      contains(Testi.spiegaNonSegnato),
+    );
     final ConfrontoNota c = confrontoNota(d, t('2026-11-11 10:00'));
     expect(spiegaPrima(c), contains('mar 10/11 20:00'));
     expect(spiegaDopo(c, t('2026-11-11 14:00')), contains('mer 11/11 14:00'));

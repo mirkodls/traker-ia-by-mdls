@@ -96,8 +96,10 @@ double? budgetGiorno(double? att, DateTime adesso, DateTime resetSett) {
 
 /// pt%/h settimanale solo sulle coppie con consumo (> 0), ultime [ore] ore.
 double? ritmoAttivo(Iterable<Lettura> letture, {double ore = 6}) {
-  final List<Coppia> cs =
-      coppie(letture, Campo.sett).where((Coppia c) => c.punti > 0).toList();
+  final List<Coppia> cs = coppie(
+    letture,
+    Campo.sett,
+  ).where((Coppia c) => c.punti > 0).toList();
   double d = 0;
   double h = 0;
   for (final Coppia c in cs.reversed) {

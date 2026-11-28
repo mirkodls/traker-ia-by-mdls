@@ -25,7 +25,10 @@ Future<Esito> _post(
     }
     req.write(corpo);
     final HttpClientResponse r = await req.close();
-    return (codice: r.statusCode, corpo: await r.transform(utf8.decoder).join());
+    return (
+      codice: r.statusCode,
+      corpo: await r.transform(utf8.decoder).join(),
+    );
   } finally {
     c.close(force: true);
   }

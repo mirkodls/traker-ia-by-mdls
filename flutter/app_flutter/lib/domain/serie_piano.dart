@@ -27,10 +27,10 @@ class SeriePiano {
   /// Fette-giorno di tutte le settimane visibili, in ordine di tempo.
   final List<FetteGiorno> fette;
 
-  /// Linea ideale della settimana attuale (a gradini).
+  /// Linea ideale della settimana attuale (a rampa, fine = target).
   final List<PuntoLinea> ideale;
 
-  /// Linea adattiva della settimana attuale (a gradini).
+  /// Linea adattiva della settimana attuale (a rampa, fine = target).
   final List<PuntoLinea> adattiva;
 
   /// Reset che apre la settimana attuale.

@@ -55,9 +55,8 @@ void main() {
     tearDown(() => d.deleteSync(recursive: true));
 
     test('legge con il token', () async {
-      File(file).writeAsStringSync(
-        '{"claudeAiOauth":{"accessToken":"$_segreto"}}',
-      );
+      File(file)
+          .writeAsStringSync('{"claudeAiOauth":{"accessToken":"$_segreto"}}');
       final ClientFinto c = ClientFinto(<String, Object?>{
         urlUsoOauth.path: _uso,
       });
@@ -69,7 +68,10 @@ void main() {
       final Uso u = await l.leggi();
       expect(u.sess, 14);
       expect(u.sett, 21);
-      expect(c.richieste.single.intestazioni['Authorization'], 'Bearer $_segreto');
+      expect(
+        c.richieste.single.intestazioni['Authorization'],
+        'Bearer $_segreto',
+      );
     });
 
     test('file mancante o senza login', () async {
@@ -84,9 +86,8 @@ void main() {
     });
 
     test('errore di rete: messaggio senza token', () async {
-      File(file).writeAsStringSync(
-        '{"claudeAiOauth":{"accessToken":"$_segreto"}}',
-      );
+      File(file)
+          .writeAsStringSync('{"claudeAiOauth":{"accessToken":"$_segreto"}}');
       final LettoreClaudeCode l = LettoreClaudeCode(
         client: ClientFinto(<String, Object?>{
           urlUsoOauth.path: ErroreLettura(messaggioHttp(401)),
@@ -106,8 +107,14 @@ void main() {
     test('sceglie organizzazione con chat', () {
       expect(
         scegliOrganizzazione(<Object?>[
-          <String, Object?>{'uuid': 'a', 'capabilities': <Object?>['api']},
-          <String, Object?>{'uuid': 'b', 'capabilities': <Object?>['chat']},
+          <String, Object?>{
+            'uuid': 'a',
+            'capabilities': <Object?>['api'],
+          },
+          <String, Object?>{
+            'uuid': 'b',
+            'capabilities': <Object?>['chat'],
+          },
         ]),
         'b',
       );
@@ -135,7 +142,10 @@ void main() {
       await salvaCookieAnthropic(cf, _segreto);
       final ClientFinto c = ClientFinto(<String, Object?>{
         urlOrganizzazioni.path: <Object?>[
-          <String, Object?>{'uuid': 'org1', 'capabilities': <Object?>['chat']},
+          <String, Object?>{
+            'uuid': 'org1',
+            'capabilities': <Object?>['chat'],
+          },
         ],
         urlUsoOrg('org1').path: _uso,
       });

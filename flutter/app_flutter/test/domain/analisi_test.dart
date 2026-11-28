@@ -57,7 +57,12 @@ void main() {
   test('ritmo intero e tagliato in proporzione', () {
     expect(ritmo(dati, Campo.sett), closeTo(1, 1e-9));
     expect(
-      ritmo(dati, Campo.sett, da: t('2026-11-11 10:30'), a: t('2026-11-11 11:30')),
+      ritmo(
+        dati,
+        Campo.sett,
+        da: t('2026-11-11 10:30'),
+        a: t('2026-11-11 11:30'),
+      ),
       closeTo(1.5, 1e-9),
     );
     expect(ritmo(<Lettura>[], Campo.sett), isNull);

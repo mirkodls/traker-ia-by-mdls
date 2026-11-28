@@ -91,12 +91,26 @@ DateTime? arrotondaReset(DateTime? d, {int tolMin = 2}) {
   }
   final DateTime base = DateTime(d.year, d.month, d.day, d.hour);
   final int tol = tolMin * Duration.microsecondsPerMinute;
-  for (final DateTime h in <DateTime>[base, base.add(const Duration(hours: 1))]) {
+  for (final DateTime h in <DateTime>[
+    base,
+    base.add(const Duration(hours: 1)),
+  ]) {
     if (d.difference(h).inMicroseconds.abs() <= tol) {
       return h;
     }
   }
   return d;
+}
+
+/// Giorno e ora del reset settimanale DELL'ACCOUNT (ogni account ha il
+/// suo): presi dal reset letto su claude.ai ([resetAccount], arrotondato a
+/// ora intera se vicino). Nessun dato -> martedì 20:00.
+({int giorno, int h, int m}) orarioReset(DateTime? resetAccount) {
+  final DateTime? r = arrotondaReset(resetAccount);
+  if (r == null) {
+    return (giorno: DateTime.tuesday, h: 20, m: 0);
+  }
+  return (giorno: r.weekday, h: r.hour, m: r.minute);
 }
 
 /// 'mar 20:00'.

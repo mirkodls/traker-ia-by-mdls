@@ -55,10 +55,7 @@ MessaggioEstensione leggiMessaggio(Map<String, Object?> dati, DateTime ora) {
   }
   final Uso uso = leggiRisposta(u);
   if (uso.vuoto) {
-    return MessaggioEstensione(
-      ora: ora,
-      errore: 'risposta senza percentuali',
-    );
+    return MessaggioEstensione(ora: ora, errore: 'risposta senza percentuali');
   }
   return MessaggioEstensione(ora: ora, uso: uso);
 }

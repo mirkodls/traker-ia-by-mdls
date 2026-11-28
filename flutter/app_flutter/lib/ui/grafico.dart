@@ -596,7 +596,7 @@ class PittorePrincipale extends CustomPainter {
       );
     }
 
-    // linee del piano (a gradini: punti uniti in ordine, mai smussati)
+    // linee del piano (a rampa: punti uniti in ordine, mai smussati)
     if (pi != null && (mostraIdeale || mostraAdattiva)) {
       c
         ..save()
@@ -683,7 +683,7 @@ class PittorePrincipale extends CustomPainter {
     dpr: dpr,
   );
 
-  /// Percorso a scala dai punti già calcolati (nessun calcolo qui).
+  /// Percorso dai punti già calcolati (nessun calcolo qui).
   Path _percorsoPiano(Geometria g, List<PuntoLinea> pts) {
     final Path p = Path();
     for (int i = 0; i < pts.length; i++) {
@@ -751,21 +751,24 @@ class PittorePrincipale extends CustomPainter {
     }
   }
 
-  /// Etichette giorno+data sotto l'asse (centrate nella parte visibile).
+  /// Etichette giorno+data sotto l'asse: una per giorno di CALENDARIO
+  /// (00:00-24:00), centrata nella parte visibile. Così l'ultimo pezzo prima
+  /// del reset (es. mar 00:00-20:00) ha la sua etichetta e non sembra che la
+  /// settimana finisca il giorno prima. Grigia se giorno non di lavoro.
   void _etichetteGiorni(Canvas c, Geometria g, SeriePiano pi, double y1) {
     final double xr = g.larg - g.r;
-    for (final FetteGiorno f in pi.fette) {
-      if (!f.fine.isAfter(dati.da) || !f.inizio.isBefore(dati.a)) {
-        continue;
-      }
-      final double xa = math.max(g.l, g.x(f.inizio));
-      final double xb = math.min(xr, g.x(f.fine));
+    for (final ({DateTime inizio, DateTime fine}) d in giorniCalendario(
+      dati.da,
+      dati.a,
+    )) {
+      final double xa = math.max(g.l, g.x(d.inizio));
+      final double xb = math.min(xr, g.x(d.fine));
       final double larg = xb - xa;
       if (larg < 22) {
         continue;
       }
-      final String nome = giorniBrevi[f.giorno - 1];
-      final String lungo = '$nome ${f.inizio.day}/${f.inizio.month}';
+      final String nome = giorniBrevi[d.inizio.weekday - 1];
+      final String lungo = '$nome ${d.inizio.day}/${d.inizio.month}';
       final String testo = _larghezzaTesto(lungo) + 6 <= larg
           ? lungo
           : (_larghezzaTesto(nome) + 4 <= larg ? nome : '');
@@ -776,10 +779,22 @@ class PittorePrincipale extends CustomPainter {
         c,
         testo,
         Offset((xa + xb) / 2, y1 + 15),
-        colore: f.lavoro ? Colori.testo : Colori.spento,
+        colore: _giornoLavoro(pi, d.inizio, d.fine)
+            ? Colori.testo
+            : Colori.spento,
         ancoraX: 0.5,
       );
     }
+  }
+
+  /// Vero se una fetta di lavoro tocca il giorno [a, b).
+  bool _giornoLavoro(SeriePiano pi, DateTime a, DateTime b) {
+    for (final FetteGiorno f in pi.fette) {
+      if (f.lavoro && f.inizio.isBefore(b) && f.fine.isAfter(a)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   void _serie(

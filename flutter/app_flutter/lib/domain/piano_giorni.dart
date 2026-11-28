@@ -145,3 +145,27 @@ int indiceFetta(List<FetteGiorno> fette, DateTime t) {
   }
   return -1;
 }
+
+/// Giorni di calendario (00:00 -> 00:00 del giorno dopo) che toccano
+/// [da, a), tagliati a [da] e [a]. Per le etichette dell'asse: l'ultimo
+/// pezzo prima del reset (es. mar 00:00-20:00) è un giorno a sé.
+List<({DateTime inizio, DateTime fine})> giorniCalendario(
+  DateTime da,
+  DateTime a,
+) {
+  final List<({DateTime inizio, DateTime fine})> out =
+      <({DateTime inizio, DateTime fine})>[];
+  DateTime cur = da;
+  while (cur.isBefore(a)) {
+    final DateTime mezzanotte = _data(
+      cur.isUtc,
+      cur.year,
+      cur.month,
+      cur.day + 1,
+    );
+    final DateTime f = mezzanotte.isBefore(a) ? mezzanotte : a;
+    out.add((inizio: cur, fine: f));
+    cur = f;
+  }
+  return out;
+}

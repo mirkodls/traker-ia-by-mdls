@@ -44,7 +44,10 @@ void main() {
     expect(norm(null), '');
     expect(unisci(<String>['b', 'a']), 'a|b');
     expect(etichetta(comboVuota), '(non segnato)');
-    expect(etichetta((modelli: 'Opus|Sonnet', skill: 'caveman')), 'Opus + Sonnet  ·  caveman');
+    expect(
+      etichetta((modelli: 'Opus|Sonnet', skill: 'caveman')),
+      'Opus + Sonnet  ·  caveman',
+    );
     expect(etichetta((modelli: '', skill: 'x')), 'nessun modello  ·  x');
   });
 
@@ -68,20 +71,32 @@ void main() {
     const RitmoCombo a = RitmoCombo(ore: 2, sett: 1);
     const RitmoCombo b = RitmoCombo(ore: 2, sett: 0.5);
     expect(confronta(a, b), Verdetto.sceso);
-    expect(confronta(a, const RitmoCombo(ore: 0.5, sett: 0.5)), Verdetto.datoDebole);
+    expect(
+      confronta(a, const RitmoCombo(ore: 0.5, sett: 0.5)),
+      Verdetto.datoDebole,
+    );
     expect(confronta(null, b), Verdetto.datoDebole);
   });
 
   test('classifica modelli dal più vorace', () {
     final List<VoceClassifica> c = classificaModelli(d);
-    expect(c.map((VoceClassifica v) => v.modello).toList(), <String>['Opus', 'Sonnet']);
+    expect(c.map((VoceClassifica v) => v.modello).toList(), <String>[
+      'Opus',
+      'Sonnet',
+    ]);
     expect(c.first.ritmo, closeTo(7 / 6, 1e-9));
     expect(c.last.ore, closeTo(2, 1e-9));
   });
 
   test('stato a un\'ora', () {
-    expect(statoA(d, t('2026-11-11 13:00')), (modelli: 'Opus|Sonnet', skill: ''));
-    expect(statoA(d, t('2026-11-11 20:00')), (modelli: 'Opus', skill: 'caveman'));
+    expect(statoA(d, t('2026-11-11 13:00')), (
+      modelli: 'Opus|Sonnet',
+      skill: '',
+    ));
+    expect(statoA(d, t('2026-11-11 20:00')), (
+      modelli: 'Opus',
+      skill: 'caveman',
+    ));
     expect(statoA(<Lettura>[], t('2026-11-11 20:00')), isNull);
   });
 }

@@ -32,10 +32,10 @@ void main() {
     expect(g.spuntata(Sezione.carte), isFalse);
     final StatoVista c = g.cambiaVisibile(Sezione.carte);
     expect(c.modo, ModoVista.tutto);
-    expect(
-      c.mostra().map(((Sezione, bool) x) => x.$1).toList(),
-      <Sezione>[Sezione.carte, Sezione.grafico],
-    );
+    expect(c.mostra().map(((Sezione, bool) x) => x.$1).toList(), <Sezione>[
+      Sezione.carte,
+      Sezione.grafico,
+    ]);
     final StatoVista tutto = c.scegliModo(ModoVista.tutto);
     expect(tutto.mostra().length, Sezione.values.length);
   });
@@ -80,11 +80,23 @@ void main() {
   });
 
   test('riquadro mouse mai tagliato', () {
-    final ({double x, double y, bool entra}) a =
-        posizionaRiquadro(10, 10, 50, 20, 300, 200);
+    final ({double x, double y, bool entra}) a = posizionaRiquadro(
+      10,
+      10,
+      50,
+      20,
+      300,
+      200,
+    );
     expect((a.x, a.y, a.entra), (24.0, 24.0, true));
-    final ({double x, double y, bool entra}) b =
-        posizionaRiquadro(290, 190, 50, 20, 300, 200);
+    final ({double x, double y, bool entra}) b = posizionaRiquadro(
+      290,
+      190,
+      50,
+      20,
+      300,
+      200,
+    );
     expect((b.x, b.y, b.entra), (226.0, 156.0, true));
     expect(posizionaRiquadro(10, 10, 500, 20, 300, 200).entra, isFalse);
   });
@@ -94,11 +106,21 @@ void main() {
     expect(normalizzaScatto(99), scattoPredefinito);
     expect(etichettaScatto(0), '2 ore');
     final DateTime ora = t('2026-11-13 12:00');
-    expect(intervallo(1, ora, t('2026-11-10 20:00'), null).da, t('2026-11-13 06:00'));
-    expect(intervallo(scattoSettimana, ora, t('2026-11-10 20:00'), null).da, t('2026-11-10 20:00'));
+    expect(
+      intervallo(1, ora, t('2026-11-10 20:00'), null).da,
+      t('2026-11-13 06:00'),
+    );
+    expect(
+      intervallo(scattoSettimana, ora, t('2026-11-10 20:00'), null).da,
+      t('2026-11-10 20:00'),
+    );
     expect(intervallo(scattoTutto, ora, ora, null).da, t('2026-11-12 12:00'));
-    final ({DateTime da, DateTime a}) s =
-        intervallo(scattoSettimana, ora, t('2026-11-13 11:50'), null);
+    final ({DateTime da, DateTime a}) s = intervallo(
+      scattoSettimana,
+      ora,
+      t('2026-11-13 11:50'),
+      null,
+    );
     expect(s.a, t('2026-11-13 12:50'));
   });
 }

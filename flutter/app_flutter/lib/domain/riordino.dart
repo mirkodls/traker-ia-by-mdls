@@ -58,7 +58,8 @@ int indiceRilascio(List<Punto> centri, int da, double tol) {
   if (y + h > alt - margine) {
     y = my - scarto - h;
   }
-  final bool entra = x >= margine &&
+  final bool entra =
+      x >= margine &&
       y >= margine &&
       x + w <= larg - margine &&
       y + h <= alt - margine;
