@@ -40,9 +40,29 @@ void main() {
       (t('2026-01-01 09:00'), 2),
       (t('2026-01-01 10:00'), 3),
     ];
-    final List<int> o = ordinaPerOra(v, ((DateTime, int) x) => x.$1)
-        .map(((DateTime, int) x) => x.$2)
-        .toList();
+    final List<int> o = ordinaPerOra(
+      v,
+      ((DateTime, int) x) => x.$1,
+    ).map(((DateTime, int) x) => x.$2).toList();
     expect(o, <int>[2, 1, 3]);
+  });
+
+  test('orarioReset: giorno/ora dal reset dell\'account, se manca mar 20', () {
+    expect(orarioReset(null), (giorno: DateTime.tuesday, h: 20, m: 0));
+    // altro account: venerdì 9:00 (letto 08:59 -> arrotondato)
+    expect(orarioReset(t('2026-12-04 08:59')), (
+      giorno: DateTime.friday,
+      h: 9,
+      m: 0,
+    ));
+    final ({int giorno, int h, int m}) r = orarioReset(t('2026-12-04 08:59'));
+    expect(
+      inizioSettimana(t('2026-12-01 12:00'), giorno: r.giorno, h: r.h, m: r.m),
+      t('2026-11-27 09:00'),
+    );
+    expect(
+      prossimoReset(t('2026-12-01 12:00'), giorno: r.giorno, h: r.h, m: r.m),
+      t('2026-12-04 09:00'),
+    );
   });
 }

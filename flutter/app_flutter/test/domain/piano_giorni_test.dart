@@ -163,4 +163,28 @@ void main() {
     expect(ConfinePiano.mezzanotte.testo, 'mezzanotte');
     expect(ConfinePiano.daTesto('mezzanotte'), ConfinePiano.mezzanotte);
   });
+
+  test(
+    'giorniCalendario: settimana mar 20:00 -> mar 20:00, ultimo pezzo mar',
+    () {
+      final List<({DateTime inizio, DateTime fine})> g = giorniCalendario(
+        DateTime(2026, 11, 24, 20),
+        DateTime(2026, 12, 1, 20),
+      );
+      expect(g.length, 8);
+      expect(g.first.inizio, DateTime(2026, 11, 24, 20));
+      expect(g.first.fine, DateTime(2026, 11, 25));
+      // ultimo giorno = martedì 1/12 da 00:00 alle 20:00 (il reset)
+      expect(g.last.inizio, DateTime.parse('2026-12-01'));
+      expect(g.last.inizio.weekday, DateTime.tuesday);
+      expect(g.last.fine, DateTime(2026, 12, 1, 20));
+      expect(
+        giorniCalendario(
+          DateTime.parse('2026-12-01'),
+          DateTime.parse('2026-12-01'),
+        ),
+        isEmpty,
+      );
+    },
+  );
 }

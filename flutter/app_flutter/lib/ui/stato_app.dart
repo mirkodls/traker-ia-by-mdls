@@ -751,7 +751,7 @@ class StatoApp extends ChangeNotifier {
       _chiaveRip = '';
       return;
     }
-    final DateTime ini = inizioSettimana(ora);
+    final DateTime ini = _inizioSett(ora);
     final String k =
         '${_firmaDati()}/$ini/${ora.difference(ini).inMinutes ~/ 5}';
     if (k == _chiaveRip) {
@@ -779,7 +779,7 @@ class StatoApp extends ChangeNotifier {
       return;
     }
     final DateTime ora = adesso;
-    final DateTime ini = inizioSettimana(ora);
+    final DateTime ini = _inizioSett(ora);
     if (_archiviataIn == ini) {
       return;
     }
@@ -1094,6 +1094,18 @@ class StatoApp extends ChangeNotifier {
     return (valore: v, sotto: Testi.resetTra(q, durata(ore < 0 ? 0 : ore)));
   }
 
+  /// Inizio settimana col giorno/ora di reset DELL'ACCOUNT (non fisso).
+  DateTime _inizioSett(DateTime ora) {
+    final ({int giorno, int h, int m}) r = orarioReset(_ultimoUso?.resetSett);
+    return inizioSettimana(ora, giorno: r.giorno, h: r.h, m: r.m);
+  }
+
+  /// Prossimo reset col giorno/ora DELL'ACCOUNT (se manca il dato letto).
+  DateTime _prossimoReset(DateTime ora) {
+    final ({int giorno, int h, int m}) r = orarioReset(_ultimoUso?.resetSett);
+    return prossimoReset(ora, giorno: r.giorno, h: r.h, m: r.m);
+  }
+
   void _ricalcola() {
     if (!_pronto || _chiuso) {
       return;
@@ -1102,7 +1114,7 @@ class StatoApp extends ChangeNotifier {
     _cartaSess = _carta(Campo.sess, _ultimoUso?.resetSess, ora);
     _cartaSett = _carta(Campo.sett, _ultimoUso?.resetSett, ora);
 
-    final DateTime iniSett = inizioSettimana(ora);
+    final DateTime iniSett = _inizioSett(ora);
     ({DateTime da, DateTime a}) iv = intervallo(
       _pref.periodo,
       ora,
@@ -1145,7 +1157,7 @@ class StatoApp extends ChangeNotifier {
     );
 
     final DateTime resetSett =
-        arrotondaReset(_ultimoUso?.resetSett) ?? prossimoReset(ora);
+        arrotondaReset(_ultimoUso?.resetSett) ?? _prossimoReset(ora);
     final List<Lettura> settimana = _letture
         .where((Lettura l) => !l.ora.isBefore(iniSett) && !l.ora.isAfter(ora))
         .toList();
