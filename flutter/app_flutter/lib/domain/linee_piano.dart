@@ -3,9 +3,11 @@
 // Strato domain (V2): linee del piano sul grafico settimanale.
 // - IDEALE: quota fissa per giorno di lavoro (target / giorni lavoro).
 // - ADATTIVA: da un istante t ricalcola la quota su quello che resta.
-// Linee a gradino: in ogni fetta il valore = limite % settimanale a fine
-// fetta. Due punti per fetta (inizio, fine) con lo stesso valore: unendo i
-// punti in ordine viene la scala. Calcoli O(n), da fare fuori da paint.
+// Linee a rampa: in ogni fetta di lavoro la linea sale dritta dal valore a
+// inizio fetta al limite % settimanale a fine fetta; fette non lavoro =
+// piatte. Così il target arriva ESATTO alla fine dell'ultima fetta di lavoro
+// (con 7 giorni = all'ora del reset), non un giorno prima. Un punto per fine
+// fetta. Calcoli O(n), da fare fuori da paint.
 import 'coppie.dart' show Periodo;
 import 'modelli.dart';
 import 'piani_progetti.dart';
@@ -54,8 +56,9 @@ List<FetteGiorno> _finoUltima(List<FetteGiorno> fette) {
   return fette.sublist(0, u + 1);
 }
 
-/// Linea IDEALE: ogni fetta di lavoro aggiunge target * peso / pesi lavoro;
-/// fette non lavoro = piatto. Ultima fetta di lavoro = [target] esatto.
+/// Linea IDEALE: parte da 0 a inizio settimana; ogni fetta di lavoro sale
+/// a rampa di target * peso / pesi lavoro; fette non lavoro = piatto. Fine
+/// dell'ultima fetta di lavoro = [target] esatto.
 /// Nessun giorno di lavoro -> lista vuota.
 List<PuntoLinea> lineaIdeale(
   List<FetteGiorno> fette, {
@@ -66,7 +69,7 @@ List<PuntoLinea> lineaIdeale(
   if (tot <= 0) {
     return <PuntoLinea>[];
   }
-  final List<PuntoLinea> out = <PuntoLinea>[];
+  final List<PuntoLinea> out = <PuntoLinea>[PuntoLinea(usa.first.inizio, 0)];
   double fatto = 0;
   for (int i = 0; i < usa.length; i++) {
     final FetteGiorno f = usa[i];
@@ -74,9 +77,7 @@ List<PuntoLinea> lineaIdeale(
       fatto += f.peso;
     }
     final double v = i == usa.length - 1 ? target : target * fatto / tot;
-    out
-      ..add(PuntoLinea(f.inizio, v))
-      ..add(PuntoLinea(f.fine, v));
+    out.add(PuntoLinea(f.fine, v));
   }
   return out;
 }
@@ -176,8 +177,8 @@ double quotaAdattiva(
 }) => statoAdattivo(fette, letture, ora: ora, target: target)?.quota ?? 0;
 
 /// Linea ADATTIVA da [ora] (predefinita: ora dell'ultima lettura) a fine
-/// piano. Primo punto (t, sett nota); poi fetta corrente con il limite a
-/// fine fetta (solo parte restante), poi le fette dopo a gradino. Ultima
+/// piano. Primo punto (t, sett nota); poi rampa fino al limite a fine fetta
+/// corrente (solo parte restante), poi le fette dopo a rampa. Fine ultima
 /// fetta di lavoro = [target] (o sett se già sopra). Piano finito -> vuota.
 List<PuntoLinea> lineaAdattiva(
   List<FetteGiorno> fette,
@@ -217,7 +218,6 @@ List<PuntoLinea> lineaAdattiva(
   }
   final List<PuntoLinea> out = <PuntoLinea>[
     PuntoLinea(st.ora, st.sett),
-    PuntoLinea(st.ora, v),
     PuntoLinea(fc.fine, v),
   ];
   for (int i = st.indice + 1; i < usa.length; i++) {
@@ -228,9 +228,7 @@ List<PuntoLinea> lineaAdattiva(
     if (i == usa.length - 1) {
       v = fineValore;
     }
-    out
-      ..add(PuntoLinea(f.inizio, v))
-      ..add(PuntoLinea(f.fine, v));
+    out.add(PuntoLinea(f.fine, v));
   }
   return out;
 }

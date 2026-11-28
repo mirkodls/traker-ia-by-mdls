@@ -23,9 +23,9 @@ List<FetteGiorno> _fette(
 
 Lettura _l(DateTime ora, double? sett) => Lettura(ora: ora, sett: sett);
 
-/// Valore della linea a gradino dentro la fetta che inizia a [ini].
-double _valoreIn(List<PuntoLinea> linea, DateTime ini) =>
-    linea.lastWhere((PuntoLinea p) => p.ora == ini).valore;
+/// Valore della linea (a rampa) all'istante [t] di un suo punto.
+double _valoreA(List<PuntoLinea> linea, DateTime t) =>
+    linea.lastWhere((PuntoLinea p) => p.ora == t).valore;
 
 const List<int> _marMerGio = <int>[
   DateTime.tuesday,
@@ -39,39 +39,53 @@ void main() {
   final DateTime fine = DateTime(2026, 11, 20, 20);
 
   group('ideale', () {
-    test('3 giorni: 33/66/99 a gradino, 99 a fine', () {
+    test('3 giorni: rampa 0 -> 33/66/99, 99 a fine ultimo giorno', () {
       final List<PuntoLinea> l = lineaIdeale(_fette(_marMerGio));
       expect(l, <PuntoLinea>[
-        PuntoLinea(reset, 33),
+        PuntoLinea(reset, 0),
         PuntoLinea(g2, 33),
-        PuntoLinea(g2, 66),
         PuntoLinea(g3, 66),
-        PuntoLinea(g3, 99),
         PuntoLinea(fine, 99),
       ]);
+    });
+
+    test('7 giorni: target ESATTO all\'ora del reset, non un giorno prima', () {
+      final List<PuntoLinea> l = lineaIdeale(
+        _fette(<int>[1, 2, 3, 4, 5, 6, 7]),
+        target: 100,
+      );
+      final DateTime prossimo = DateTime(2026, 11, 24, 20);
+      expect(l.first, PuntoLinea(reset, 0));
+      expect(l.last, PuntoLinea(prossimo, 100));
+      // lunedì 20:00 (24 h prima del reset) ancora 6/7 del target
+      expect(_valoreA(l, DateTime(2026, 11, 23, 20)), closeTo(600 / 7, 1e-9));
+      // nessun punto a 100 prima del reset
+      expect(l.where((PuntoLinea p) => p.valore >= 100).single.ora, prossimo);
     });
 
     test('giorno non lavoro in mezzo = piatto; 5 giorni ultimo esatto', () {
       final List<PuntoLinea> l = lineaIdeale(
         _fette(<int>[DateTime.tuesday, DateTime.thursday]),
       );
-      expect(_valoreIn(l, reset), 49.5);
-      expect(_valoreIn(l, g2), 49.5);
-      expect(_valoreIn(l, g3), 99);
-      expect(l.last, PuntoLinea(fine, 99));
+      expect(l, <PuntoLinea>[
+        PuntoLinea(reset, 0),
+        PuntoLinea(g2, 49.5),
+        PuntoLinea(g3, 49.5),
+        PuntoLinea(fine, 99),
+      ]);
       final List<PuntoLinea> c = lineaIdeale(
         _fette(<int>[1, 2, 3, 4, 5]),
         target: 99,
       );
       expect(c.last.valore, 99);
-      expect(c.length, 14); // tutte le fette fino a lunedì compreso
+      expect(c.length, 8); // inizio + fine di ogni fetta fino a lunedì
     });
 
     test('piano 1 giorno, giorno non primo: piatto a 0 poi 99', () {
       final List<PuntoLinea> l = lineaIdeale(_fette(<int>[DateTime.thursday]));
       expect(l.first, PuntoLinea(reset, 0));
-      expect(_valoreIn(l, g2), 0);
-      expect(_valoreIn(l, g3), 99);
+      expect(_valoreA(l, g2), 0);
+      expect(_valoreA(l, g3), 0);
       expect(l.last, PuntoLinea(fine, 99));
     });
 
@@ -87,7 +101,8 @@ void main() {
       // mar 20-24 (4/24), mer, gio, ... lun, mar 00-20 (20/24): pesi lavoro
       // = 4/24 + 1 + 1 + 20/24 = 3.
       final List<PuntoLinea> l = lineaIdeale(f);
-      expect(l.first.valore, closeTo(99 * (4 / 24) / 3, 1e-9));
+      expect(l.first, PuntoLinea(reset, 0));
+      expect(l[1].valore, closeTo(99 * (4 / 24) / 3, 1e-9));
       expect(l.last, PuntoLinea(DateTime(2026, 11, 24, 20), 99));
     });
   });
@@ -100,16 +115,13 @@ void main() {
       final List<PuntoLinea> a = lineaAdattiva(f, lett);
       expect(a, <PuntoLinea>[
         PuntoLinea(g2, 50),
-        PuntoLinea(g2, 74.5),
         PuntoLinea(g3, 74.5),
-        PuntoLinea(g3, 99),
         PuntoLinea(fine, 99),
       ]);
       final List<Lettura> lett2 = <Lettura>[...lett, _l(g3, 90)];
       expect(quotaAdattiva(f, lett2, ora: g3), 9);
       expect(lineaAdattiva(f, lett2), <PuntoLinea>[
         PuntoLinea(g3, 90),
-        PuntoLinea(g3, 99),
         PuntoLinea(fine, 99),
       ]);
     });
@@ -146,8 +158,7 @@ void main() {
         <Lettura>[],
         ora: DateTime(2026, 11, 10),
       );
-      expect(a.first, PuntoLinea(reset, 0));
-      expect(a.sublist(1), lineaIdeale(f));
+      expect(a, lineaIdeale(f));
     });
 
     test('letture mancanti: usa ultima nota, mai interpolare', () {
@@ -190,9 +201,7 @@ void main() {
         final List<PuntoLinea> a = lineaAdattiva(f, lett);
         expect(a, <PuntoLinea>[
           PuntoLinea(g2, 40),
-          PuntoLinea(g2, 40),
           PuntoLinea(g3, 40),
-          PuntoLinea(g3, 99),
           PuntoLinea(fine, 99),
         ]);
       },
