@@ -113,15 +113,17 @@ void main() {
       final List<Lettura> lett = <Lettura>[_l(reset, 0), _l(g2, 50)];
       expect(quotaAdattiva(f, lett, ora: g2), 24.5);
       final List<PuntoLinea> a = lineaAdattiva(f, lett);
+      // gradini: oggi (g2) tetto 74,5 piatto, poi ultimo giorno 99 piatto
       expect(a, <PuntoLinea>[
-        PuntoLinea(g2, 50),
+        PuntoLinea(g2, 74.5),
         PuntoLinea(g3, 74.5),
+        PuntoLinea(g3, 99),
         PuntoLinea(fine, 99),
       ]);
       final List<Lettura> lett2 = <Lettura>[...lett, _l(g3, 90)];
       expect(quotaAdattiva(f, lett2, ora: g3), 9);
       expect(lineaAdattiva(f, lett2), <PuntoLinea>[
-        PuntoLinea(g3, 90),
+        PuntoLinea(g3, 99),
         PuntoLinea(fine, 99),
       ]);
     });
@@ -145,12 +147,15 @@ void main() {
       expect(s.giorniRimasti, 1.5);
       expect(s.quota, closeTo(39 / 1.5, 1e-12)); // 26
       final List<PuntoLinea> a = lineaAdattiva(f, <Lettura>[_l(meta, 60)]);
-      expect(a[0], PuntoLinea(meta, 60));
-      expect(a[1].valore, closeTo(73, 1e-9)); // 60 + 26*0,5
+      // tetto di oggi fissato a inizio giorno (sett nota 0 -> 99/2), anche
+      // se adesso si è già sopra; i giorni dopo ripartono da sett di adesso.
+      expect(a[0], PuntoLinea(g2, 49.5));
+      expect(a[1], PuntoLinea(g3, 49.5));
+      expect(a[2], PuntoLinea(g3, 99));
       expect(a.last, PuntoLinea(fine, 99));
     });
 
-    test('nessuna lettura o ora prima del reset: uguale alla ideale', () {
+    test('nessuna lettura o ora prima del reset: gradini 33/66/99', () {
       final List<FetteGiorno> f = _fette(_marMerGio);
       expect(quotaAdattiva(f, <Lettura>[], ora: reset), 33);
       final List<PuntoLinea> a = lineaAdattiva(
@@ -158,7 +163,16 @@ void main() {
         <Lettura>[],
         ora: DateTime(2026, 11, 10),
       );
-      expect(a, lineaIdeale(f));
+      expect(a, <PuntoLinea>[
+        PuntoLinea(reset, 33),
+        PuntoLinea(g2, 33),
+        PuntoLinea(g2, 66),
+        PuntoLinea(g3, 66),
+        PuntoLinea(g3, 99),
+        PuntoLinea(fine, 99),
+      ]);
+      // mai uguale alla ideale (che è a rampa da 0)
+      expect(a, isNot(lineaIdeale(f)));
     });
 
     test('letture mancanti: usa ultima nota, mai interpolare', () {
@@ -202,6 +216,7 @@ void main() {
         expect(a, <PuntoLinea>[
           PuntoLinea(g2, 40),
           PuntoLinea(g3, 40),
+          PuntoLinea(g3, 99),
           PuntoLinea(fine, 99),
         ]);
       },
@@ -229,7 +244,7 @@ void main() {
       ];
       expect(quotaAdattiva(f, lett, ora: g2), 47);
       final List<PuntoLinea> a = lineaAdattiva(f, lett);
-      expect(a.first, PuntoLinea(g2, 5));
+      expect(a.first, PuntoLinea(g2, 52)); // 5 + 47
       expect(a.last, PuntoLinea(fine, 99));
     });
 
@@ -248,7 +263,60 @@ void main() {
       ];
       expect(settNota(lett, g2), 40);
       final List<PuntoLinea> a = lineaAdattiva(_fette(_marMerGio), lett);
-      expect(a.first, PuntoLinea(DateTime(2026, 11, 18, 12), 40));
+      // oggi: tetto fissato a inizio giorno (33); domani: 40 + (99-40)/2
+      expect(a.first, PuntoLinea(reset, 33));
+      expect(a[2], PuntoLinea(g2, 69.5));
+    });
+
+    test('uso uguale al piano: gialla a gradini, mai sopra la ideale', () {
+      // 7 giorni, target 100, uso esattamente sulla ideale a metà del g3.
+      final List<FetteGiorno> f = costruisciFette(
+        Piano(nome: 'P', giorniMask: tuttiIGiorni, inizio: reset),
+        reset,
+      );
+      final List<PuntoLinea> ideale = lineaIdeale(f, target: 100);
+      final DateTime ora = DateTime(2026, 11, 20, 8); // 2,5 giorni
+      final List<Lettura> lett = <Lettura>[
+        _l(g2, 100 / 7),
+        _l(g3, 200 / 7),
+        _l(ora, 250 / 7),
+      ];
+      final List<PuntoLinea> a = lineaAdattiva(f, lett, target: 100);
+      // oggi piatto sul tetto del giorno, da inizio a fine giorno
+      expect(a[0].ora, g3);
+      expect(a[1].ora, fine);
+      expect(a[0].valore, closeTo(300 / 7, 1e-9));
+      expect(a[1].valore, a[0].valore);
+      // ogni giorno: due punti allo stesso valore (riga piatta)
+      for (int i = 0; i + 1 < a.length; i += 2) {
+        expect(a[i].valore, a[i + 1].valore);
+        expect(a[i + 1].ora.isAfter(a[i].ora), isTrue);
+      }
+      expect(a.last.valore, 100);
+      // a inizio di ogni giorno la gialla sta sopra la ideale (che è a rampa)
+      for (int i = 0; i < a.length; i += 2) {
+        final double id = ideale
+            .lastWhere((PuntoLinea p) => !p.ora.isAfter(a[i].ora))
+            .valore;
+        expect(a[i].valore, greaterThan(id));
+      }
+    });
+
+    test('tetto di oggi fermo mentre si usa; cambiano solo i giorni dopo', () {
+      final List<FetteGiorno> f = _fette(_marMerGio);
+      final List<Lettura> prima = <Lettura>[_l(reset, 0)];
+      final List<Lettura> dopo = <Lettura>[
+        ...prima,
+        _l(DateTime(2026, 11, 18, 10), 45), // sopra il tetto di oggi (33)
+      ];
+      final List<PuntoLinea> a = lineaAdattiva(f, prima);
+      final List<PuntoLinea> b = lineaAdattiva(f, dopo);
+      expect(a[0], PuntoLinea(reset, 33));
+      expect(b[0], a[0]);
+      expect(b[1], a[1]);
+      expect(a[2], PuntoLinea(g2, 66));
+      expect(b[2], PuntoLinea(g2, 72)); // 45 + (99-45)/2
+      expect(b.last, PuntoLinea(fine, 99));
     });
   });
   group('soglie giorno e rosso', () {

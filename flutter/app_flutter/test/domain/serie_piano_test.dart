@@ -80,7 +80,9 @@ void main() {
         reset: reset,
       );
       expect(s.adattiva.last.valore, 100);
-      expect(s.adattiva.first.valore, 40);
+      // oggi: tetto a inizio giorno (0 + 100/3); domani: 40 + 60/2
+      expect(s.adattiva.first.valore, closeTo(100 / 3, 1e-9));
+      expect(s.adattiva[2].valore, 70);
     });
 
     test('le liste sono bloccate (il grafico non le cambia)', () {
