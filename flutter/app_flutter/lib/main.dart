@@ -34,6 +34,7 @@ import 'package:traker_ia/domain/traduzioni/testi_it.dart';
 import 'package:traker_ia/ui/app.dart';
 import 'package:traker_ia/ui/servizi.dart';
 import 'package:traker_ia/ui/stato_app.dart';
+import 'package:traker_ia/ui/tema.dart';
 
 /// Canale verso la finestra Windows (windows/runner/flutter_window.cpp):
 /// primo piano, tray, avvio con Windows.
@@ -409,6 +410,7 @@ class ServiziVeri implements Servizi {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registraLicenzaCaratteri();
   final ServiziVeri servizi = ServiziVeri(minuti: () => 10);
   final StatoApp stato = StatoApp(servizi);
   servizi.minuti = () => stato.preferenze.minuti;

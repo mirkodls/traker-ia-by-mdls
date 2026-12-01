@@ -188,7 +188,13 @@ class _StatoFinestra extends State<Finestra> {
       child: Text(
         '${aperta ? '▾' : '▸'}  '
         '${Testi.titoloSezione(s.name, modelliSkill: _s.preferenze.modelliSkill)}',
-        style: stilePiccolo.copyWith(fontWeight: FontWeight.bold),
+        style: const TextStyle(
+          fontFamily: Caratteri.numeri,
+          color: Colori.testo,
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.3,
+        ),
       ),
     ),
   );
@@ -198,6 +204,7 @@ class _StatoFinestra extends State<Finestra> {
     runSpacing: 6,
     children: <Widget>[
       FilledButton(
+        style: stileAccento(),
         onPressed: _s.inLettura ? null : _s.leggi,
         child: const Text(Testi.leggiOra),
       ),
@@ -258,58 +265,24 @@ class _StatoFinestra extends State<Finestra> {
       sotto: cr.sotto,
       colore: Colori.testo,
     );
+    // Grafica Strumento: tutte le misure in una fascia, divise da righe.
     final Widget coppia = LayoutBuilder(
       builder: (BuildContext context, BoxConstraints c) => c.maxWidth >= 720
-          ? Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Expanded(flex: 3, child: sess),
-                const SizedBox(width: 8),
-                Expanded(flex: 3, child: sett),
-                if (fable != null) ...<Widget>[
-                  const SizedBox(width: 8),
-                  Expanded(flex: 2, child: fable),
-                ],
-                const SizedBox(width: 8),
-                Expanded(flex: 2, child: crediti),
+          ? Fascia(
+              righe: <List<Widget>>[
+                <Widget>[sess, sett, ?fable, crediti],
+              ],
+              flessi: <List<int>>[
+                <int>[3, 3, if (fable != null) 2, 2],
               ],
             )
-          : c.maxWidth >= 480
-          ? Column(
-              children: <Widget>[
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Expanded(child: sess),
-                    const SizedBox(width: 8),
-                    Expanded(child: sett),
-                  ],
-                ),
-                const SizedBox(height: 8),
+          : Fascia(
+              righe: <List<Widget>>[
+                <Widget>[sess, sett],
                 if (fable == null)
-                  crediti
+                  <Widget>[crediti]
                 else
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Expanded(child: fable),
-                      const SizedBox(width: 8),
-                      Expanded(child: crediti),
-                    ],
-                  ),
-              ],
-            )
-          : Column(
-              children: <Widget>[
-                sess,
-                const SizedBox(height: 8),
-                sett,
-                if (fable != null) ...<Widget>[
-                  const SizedBox(height: 8),
-                  fable,
-                ],
-                const SizedBox(height: 8),
-                crediti,
+                  <Widget>[fable, crediti],
               ],
             ),
     );

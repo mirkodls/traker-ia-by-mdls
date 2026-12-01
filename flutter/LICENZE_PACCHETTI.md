@@ -31,3 +31,4 @@ Note:
 - Blocco 2, solo sviluppo (non finiscono nell'app): drift_dev (MIT), build_runner (BSD-3).
 - Blocco 4 (firma: chat 4): tray_manager e launch_at_startup NON usati. Icona tray, avvio con Windows e una sola copia fatti con codice nostro in windows/runner/sistema.cpp e flutter_window.cpp (API di Windows), zero pacchetti nuovi.
 - Blocco 5 (firma: chat 5): webview_flutter (BSD-3, Google) + workmanager (MIT), Mirko ok. Cookie della pagina letto con canale nostro in MainActivity.kt (CookieManager di Android), zero pacchetti in più. Permessi aggiunti da workmanager tolti nel manifest: POST_NOTIFICATIONS, FOREGROUND_SERVICE, FOREGROUND_SERVICE_SHORT_SERVICE.
+- Grafica Strumento (01/12/2026, thread grafica): caratteri Barlow + Barlow Semi Condensed (SIL OFL 1.1, google/fonts) in app_flutter/assets/fonts, licenza OFL.txt registrata nella pagina Licenze. Nessun pacchetto nuovo.

@@ -40,48 +40,82 @@ class CartaPercento extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double? v = valore.valore;
-    return Carta(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+    final String t = percento(v);
+    final bool conSimbolo = t.endsWith('%');
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              Text(
-                percento(v),
-                style: TextStyle(
-                  color: colore,
-                  fontSize: Misure.carta,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(titolo, style: stileTitolo),
-                    Text(valore.sotto, style: stilePiccolo),
-                  ],
-                ),
-              ),
-            ],
+          TitoloMisura(titolo: titolo, colore: colore),
+          const SizedBox(height: 10),
+          Text.rich(
+            TextSpan(
+              text: conSimbolo ? t.substring(0, t.length - 1) : t,
+              children: <InlineSpan>[
+                if (conSimbolo)
+                  TextSpan(
+                    text: '%',
+                    style: stileNumero(
+                      Colori.spento,
+                      dimensione: Misure.cartaSimbolo,
+                    ).copyWith(fontWeight: FontWeight.w500),
+                  ),
+              ],
+            ),
+            style: stileNumero(Colori.testo),
           ),
-          const SizedBox(height: 6),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(2),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 6,
             child: LinearProgressIndicator(
               value: v == null ? 0 : (v / 100).clamp(0, 1).toDouble(),
-              minHeight: 4,
+              minHeight: 6,
               color: colore,
               backgroundColor: Colori.carta2,
             ),
           ),
+          const SizedBox(height: 3),
+          const Tacche(),
+          const SizedBox(height: 6),
+          Text(valore.sotto, style: stilePiccolo),
         ],
       ),
     );
   }
+}
+
+/// Titolo di una misura: pallino del colore della linea + nome.
+class TitoloMisura extends StatelessWidget {
+  /// Crea il titolo.
+  const TitoloMisura({required this.titolo, required this.colore, super.key});
+
+  /// Nome della misura.
+  final String titolo;
+
+  /// Colore del pallino.
+  final Color colore;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: <Widget>[
+      Container(
+        width: 8,
+        height: 8,
+        decoration: BoxDecoration(color: colore, shape: BoxShape.circle),
+      ),
+      const SizedBox(width: 7),
+      Flexible(
+        child: Text(
+          titolo,
+          style: stileTitolo.copyWith(fontSize: Misure.piccolo),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    ],
+  );
 }
 
 /// Carta testo (es. CREDITI): valore grande, titolo e riga sotto.
@@ -108,28 +142,22 @@ class CartaTesto extends StatelessWidget {
   final Color colore;
 
   @override
-  Widget build(BuildContext context) => Carta(
-    padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-    child: Row(
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Text(
-          valore,
-          style: TextStyle(
-            color: colore,
-            fontSize: Misure.carta,
-            fontWeight: FontWeight.bold,
-          ),
+        TitoloMisura(titolo: titolo, colore: Colori.spento),
+        const SizedBox(height: 14),
+        // Valori lunghi (es. crediti) si rimpiccioliscono, mai tagliati.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(valore, style: stileNumero(colore, dimensione: 30)),
         ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(titolo, style: stileTitolo),
-              Text(sotto, style: stilePiccolo),
-            ],
-          ),
-        ),
+        const SizedBox(height: 8),
+        Text(sotto, style: stilePiccolo),
       ],
     ),
   );
