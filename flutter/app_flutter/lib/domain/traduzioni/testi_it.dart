@@ -242,6 +242,12 @@ abstract final class Testi {
   /// Carta settimana.
   static const String cartaSett = 'SETTIMANA';
 
+  /// Carta Fable (in alto, solo se la % Fable è stata letta).
+  static const String cartaFable = 'FABLE';
+
+  /// Riga sotto la carta Fable: ora dell'ultima lettura.
+  static String lettaAlle(String q) => 'Letta alle $q';
+
   /// Carta crediti.
   static const String cartaCrediti = 'CREDITI';
 
