@@ -78,49 +78,46 @@ class SchermoTelefono extends StatelessWidget {
     final ValoreCarta sett = stato.cartaSett;
     final ValoreCarta? fable = stato.cartaFable;
     double? quota(double? v) => v == null ? null : (v / 100).clamp(0, 1);
+    // Grafica Strumento: le misure in una fascia sola, divise da righe.
     return Row(
       children: <Widget>[
         Expanded(
-          child: _Mini(
-            titolo: Testi.cortoSess,
-            testo: percento(sess.valore),
-            sotto: sess.sotto,
-            barra: quota(sess.valore),
-            colore: Colori.sess,
-          ),
-        ),
-        const SizedBox(width: 6),
-        Expanded(
-          child: _Mini(
-            titolo: Testi.cortoSett,
-            testo: percento(sett.valore),
-            sotto: sett.sotto,
-            barra: quota(sett.valore),
-            colore: Colori.sett,
-          ),
-        ),
-        if (fable != null) ...<Widget>[
-          const SizedBox(width: 6),
-          Expanded(
-            child: _Mini(
-              key: const ValueKey<String>('mini-fable'),
-              titolo: Testi.cartaFable,
-              testo: percento(fable.valore),
-              sotto: fable.sotto,
-              barra: quota(fable.valore),
-              colore: Colori.fable,
-            ),
-          ),
-        ],
-        const SizedBox(width: 6),
-        Expanded(
-          child: _Mini(
-            key: const ValueKey<String>('mini-crediti'),
-            titolo: Testi.cartaCrediti,
-            testo: cr.valore,
-            sotto: cr.sotto,
-            barra: stato.quotaCrediti,
-            colore: Colori.testo,
+          child: Fascia(
+            righe: <List<Widget>>[
+              <Widget>[
+                _Mini(
+                  titolo: Testi.cortoSess,
+                  testo: percento(sess.valore),
+                  sotto: sess.sotto,
+                  barra: quota(sess.valore),
+                  colore: Colori.sess,
+                ),
+                _Mini(
+                  titolo: Testi.cortoSett,
+                  testo: percento(sett.valore),
+                  sotto: sett.sotto,
+                  barra: quota(sett.valore),
+                  colore: Colori.sett,
+                ),
+                if (fable != null)
+                  _Mini(
+                    key: const ValueKey<String>('mini-fable'),
+                    titolo: Testi.cartaFable,
+                    testo: percento(fable.valore),
+                    sotto: fable.sotto,
+                    barra: quota(fable.valore),
+                    colore: Colori.fable,
+                  ),
+                _Mini(
+                  key: const ValueKey<String>('mini-crediti'),
+                  titolo: Testi.cartaCrediti,
+                  testo: cr.valore,
+                  sotto: cr.sotto,
+                  barra: stato.quotaCrediti,
+                  colore: Colori.spento,
+                ),
+              ],
+            ],
           ),
         ),
         Column(
@@ -462,49 +459,36 @@ class _Mini extends StatelessWidget {
   final Color colore;
 
   @override
-  Widget build(BuildContext context) => Carta(
-    padding: const EdgeInsets.fromLTRB(7, 6, 7, 6),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Text(
-          titolo,
-          style: stilePiccolo.copyWith(fontWeight: FontWeight.bold),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        const SizedBox(height: 2),
+        TitoloMisura(titolo: titolo, colore: colore),
+        const SizedBox(height: 5),
         // Valori lunghi (es. crediti) si rimpiccioliscono, mai tagliati.
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text(
-            testo,
-            style: TextStyle(
-              color: colore,
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              height: 1,
-            ),
+          child: Text(testo, style: stileNumero(Colori.testo, dimensione: 26)),
+        ),
+        const SizedBox(height: 5),
+        SizedBox(
+          height: 4,
+          child: LinearProgressIndicator(
+            value: barra ?? 0,
+            minHeight: 4,
+            color: colore,
+            backgroundColor: Colori.carta2,
           ),
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: 4),
         Text(
           sotto,
           style: const TextStyle(color: Colori.spento, fontSize: 10),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-        ),
-        const SizedBox(height: 4),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(2),
-          child: LinearProgressIndicator(
-            value: barra ?? 0,
-            minHeight: 3,
-            color: colore,
-            backgroundColor: Colori.carta2,
-          ),
         ),
       ],
     ),

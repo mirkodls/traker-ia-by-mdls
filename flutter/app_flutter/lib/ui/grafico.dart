@@ -65,6 +65,7 @@ class RiquadroGrafici {
   Widget _figlio = const SizedBox.shrink();
 
   static const TextStyle _stile = TextStyle(
+    fontFamily: Caratteri.testo,
     color: Colori.testo,
     fontSize: Misure.normale,
     height: 1.3,
@@ -376,6 +377,7 @@ void _testo(
     text: TextSpan(
       text: s,
       style: TextStyle(
+        fontFamily: Caratteri.testo,
         color: colore,
         fontSize: misura,
         fontWeight: grassetto ? FontWeight.bold : FontWeight.normal,
