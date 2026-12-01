@@ -378,6 +378,24 @@ ValoreA valoreA(
 ValoreA fableA(Iterable<Lettura> letture, DateTime t, {double tolS = 0}) =>
     _valoreDi(letture, (Lettura l) => l.fable, t, tolS);
 
+/// Ultima % Fable letta da [da] in poi, con la sua ora. Null se da [da]
+/// nessuna lettura ha Fable (riga assente o dato vecchio: non si mostra).
+({double valore, DateTime ora})? ultimaFable(
+  List<Lettura> letture,
+  DateTime da,
+) {
+  for (final Lettura l in letture.reversed) {
+    if (l.ora.isBefore(da)) {
+      break;
+    }
+    final double? v = l.fable;
+    if (v != null) {
+      return (valore: v, ora: l.ora);
+    }
+  }
+  return null;
+}
+
 ValoreA _valoreDi(
   Iterable<Lettura> letture,
   double? Function(Lettura) di,

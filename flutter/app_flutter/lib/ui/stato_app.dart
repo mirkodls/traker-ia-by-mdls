@@ -8,7 +8,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
-import 'package:traker_ia/domain/analisi.dart' show testoCrediti;
+import 'package:traker_ia/domain/analisi.dart' show testoCrediti, ultimaFable;
 import 'package:traker_ia/domain/archivio_settimane.dart';
 import 'package:traker_ia/domain/catena.dart';
 import 'package:traker_ia/domain/combinazioni.dart';
@@ -90,6 +90,7 @@ class StatoApp extends ChangeNotifier {
   // Risultati calcolati.
   ValoreCarta _cartaSess = (valore: null, sotto: Testi.resetInAttesa);
   ValoreCarta _cartaSett = (valore: null, sotto: Testi.resetInAttesa);
+  ValoreCarta? _cartaFable;
   DatiGrafico? _grafico;
   final CachePiano _cachePiano = CachePiano();
   final CacheIntensita _cacheIntensita = CacheIntensita();
@@ -162,6 +163,10 @@ class StatoApp extends ChangeNotifier {
 
   /// Carta settimana.
   ValoreCarta get cartaSett => _cartaSett;
+
+  /// Carta Fable: null se questa settimana la % Fable non è mai stata
+  /// letta (la carta non si mostra).
+  ValoreCarta? get cartaFable => _cartaFable;
 
   /// Carta crediti: importo usato + riga sotto (valore attuale, non storico).
   ({String valore, String sotto}) get cartaCrediti =>
@@ -1115,6 +1120,13 @@ class StatoApp extends ChangeNotifier {
     _cartaSett = _carta(Campo.sett, _ultimoUso?.resetSett, ora);
 
     final DateTime iniSett = _inizioSett(ora);
+    final ({double valore, DateTime ora})? fb = ultimaFable(_letture, iniSett);
+    _cartaFable = fb == null
+        ? null
+        : (
+            valore: fb.valore,
+            sotto: Testi.lettaAlle(formatta(fb.ora).substring(11)),
+          );
     ({DateTime da, DateTime a}) iv = intervallo(
       _pref.periodo,
       ora,

@@ -76,6 +76,7 @@ class SchermoTelefono extends StatelessWidget {
     final ({String valore, String sotto}) cr = stato.cartaCrediti;
     final ValoreCarta sess = stato.cartaSess;
     final ValoreCarta sett = stato.cartaSett;
+    final ValoreCarta? fable = stato.cartaFable;
     double? quota(double? v) => v == null ? null : (v / 100).clamp(0, 1);
     return Row(
       children: <Widget>[
@@ -98,6 +99,19 @@ class SchermoTelefono extends StatelessWidget {
             colore: Colori.sett,
           ),
         ),
+        if (fable != null) ...<Widget>[
+          const SizedBox(width: 6),
+          Expanded(
+            child: _Mini(
+              key: const ValueKey<String>('mini-fable'),
+              titolo: Testi.cartaFable,
+              testo: percento(fable.valore),
+              sotto: fable.sotto,
+              barra: quota(fable.valore),
+              colore: Colori.fable,
+            ),
+          ),
+        ],
         const SizedBox(width: 6),
         Expanded(
           child: _Mini(

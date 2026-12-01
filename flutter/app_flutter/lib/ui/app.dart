@@ -241,6 +241,15 @@ class _StatoFinestra extends State<Finestra> {
       valore: _s.cartaSett,
       colore: Colori.sett,
     );
+    final ValoreCarta? fb = _s.cartaFable;
+    final Widget? fable = fb == null
+        ? null
+        : CartaPercento(
+            key: const ValueKey<String>('carta-fable'),
+            titolo: Testi.cartaFable,
+            valore: fb,
+            colore: Colori.fable,
+          );
     final ({String valore, String sotto}) cr = _s.cartaCrediti;
     final Widget crediti = CartaTesto(
       key: const ValueKey<String>('carta-crediti'),
@@ -257,6 +266,10 @@ class _StatoFinestra extends State<Finestra> {
                 Expanded(flex: 3, child: sess),
                 const SizedBox(width: 8),
                 Expanded(flex: 3, child: sett),
+                if (fable != null) ...<Widget>[
+                  const SizedBox(width: 8),
+                  Expanded(flex: 2, child: fable),
+                ],
                 const SizedBox(width: 8),
                 Expanded(flex: 2, child: crediti),
               ],
@@ -273,7 +286,17 @@ class _StatoFinestra extends State<Finestra> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                crediti,
+                if (fable == null)
+                  crediti
+                else
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Expanded(child: fable),
+                      const SizedBox(width: 8),
+                      Expanded(child: crediti),
+                    ],
+                  ),
               ],
             )
           : Column(
@@ -281,6 +304,10 @@ class _StatoFinestra extends State<Finestra> {
                 sess,
                 const SizedBox(height: 8),
                 sett,
+                if (fable != null) ...<Widget>[
+                  const SizedBox(height: 8),
+                  fable,
+                ],
                 const SizedBox(height: 8),
                 crediti,
               ],
