@@ -30,7 +30,8 @@ class SeriePiano {
   /// Linea ideale della settimana attuale (a rampa, fine = target).
   final List<PuntoLinea> ideale;
 
-  /// Linea adattiva della settimana attuale (a rampa, fine = target).
+  /// Linea adattiva della settimana attuale (a gradini = tetto di ogni
+  /// giorno da oggi, fine = target).
   final List<PuntoLinea> adattiva;
 
   /// Reset che apre la settimana attuale.

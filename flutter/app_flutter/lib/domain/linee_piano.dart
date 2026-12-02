@@ -3,11 +3,12 @@
 // Strato domain (V2): linee del piano sul grafico settimanale.
 // - IDEALE: quota fissa per giorno di lavoro (target / giorni lavoro).
 // - ADATTIVA: da un istante t ricalcola la quota su quello che resta.
-// Linee a rampa: in ogni fetta di lavoro la linea sale dritta dal valore a
+// Ideale a rampa: in ogni fetta di lavoro la linea sale dritta dal valore a
 // inizio fetta al limite % settimanale a fine fetta; fette non lavoro =
 // piatte. Così il target arriva ESATTO alla fine dell'ultima fetta di lavoro
 // (con 7 giorni = all'ora del reset), non un giorno prima. Un punto per fine
-// fetta. Calcoli O(n), da fare fuori da paint.
+// fetta. Adattiva a GRADINI (tetto del giorno): così non finisce mai sopra
+// l'ideale. Calcoli O(n), da fare fuori da paint.
 import 'coppie.dart' show Periodo;
 import 'modelli.dart';
 import 'piani_progetti.dart';
@@ -176,10 +177,18 @@ double quotaAdattiva(
   double target = targetPredefinito,
 }) => statoAdattivo(fette, letture, ora: ora, target: target)?.quota ?? 0;
 
-/// Linea ADATTIVA da [ora] (predefinita: ora dell'ultima lettura) a fine
-/// piano. Primo punto (t, sett nota); poi rampa fino al limite a fine fetta
-/// corrente (solo parte restante), poi le fette dopo a rampa. Fine ultima
-/// fetta di lavoro = [target] (o sett se già sopra). Piano finito -> vuota.
+/// Linea ADATTIVA (gialla) A GRADINI: per ogni giorno, da oggi a fine
+/// piano, una riga piatta = il massimo % settimanale a cui si può arrivare
+/// quel giorno (tetto del giorno). Sempre distinta dall'ideale (a rampa).
+/// [ora] predefinita: ora dell'ultima lettura.
+/// - Oggi (giorno di lavoro): tetto FISSATO a inizio giorno (sett nota a
+///   inizio giorno + quota del giorno), come [sogliaGiorni]: non sale mentre
+///   si usa. Oggi non lavoro: tetto = sett di adesso.
+/// - Giorni dopo: quello che manca da max(tetto di oggi, sett di adesso) al
+///   target, diviso sui giorni di lavoro rimasti; non lavoro = piatto.
+/// - Ultimo giorno di lavoro = [target] (o sett se già sopra).
+/// Due punti per giorno (inizio, fine) allo stesso valore: uniti in ordine
+/// fanno i gradini. Piano finito o senza lavoro -> vuota.
 List<PuntoLinea> lineaAdattiva(
   List<FetteGiorno> fette,
   List<Lettura> letture, {
@@ -208,27 +217,40 @@ List<PuntoLinea> lineaAdattiva(
     return <PuntoLinea>[];
   }
   final double fineValore = st.sett > target ? st.sett : target;
+  final int ultimo = usa.length - 1;
   final FetteGiorno fc = usa[st.indice];
-  double v = st.sett;
-  if (fc.lavoro) {
-    v += st.quota * fc.peso * st.frazioneRestante;
-  }
-  if (st.indice == usa.length - 1) {
-    v = fineValore;
+  double oggi = st.sett;
+  if (st.indice == ultimo) {
+    oggi = fineValore;
+  } else if (fc.lavoro) {
+    final StatoAdattivo? ini = statoAdattivo(
+      usa,
+      letture,
+      ora: fc.inizio,
+      target: target,
+    );
+    if (ini != null) {
+      oggi = ini.sett + ini.quota * fc.peso * ini.frazioneRestante;
+    }
   }
   final List<PuntoLinea> out = <PuntoLinea>[
-    PuntoLinea(st.ora, st.sett),
-    PuntoLinea(fc.fine, v),
+    PuntoLinea(fc.inizio, oggi),
+    PuntoLinea(fc.fine, oggi),
   ];
-  for (int i = st.indice + 1; i < usa.length; i++) {
+  double v = oggi > st.sett ? oggi : st.sett;
+  final double dopo = _pesoLavoro(usa.sublist(st.indice + 1));
+  final double quota = dopo > 0 && target > v ? (target - v) / dopo : 0;
+  for (int i = st.indice + 1; i <= ultimo; i++) {
     final FetteGiorno f = usa[i];
     if (f.lavoro) {
-      v += st.quota * f.peso;
+      v += quota * f.peso;
     }
-    if (i == usa.length - 1) {
+    if (i == ultimo) {
       v = fineValore;
     }
-    out.add(PuntoLinea(f.fine, v));
+    out
+      ..add(PuntoLinea(f.inizio, v))
+      ..add(PuntoLinea(f.fine, v));
   }
   return out;
 }

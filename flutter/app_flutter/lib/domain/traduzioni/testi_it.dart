@@ -337,8 +337,8 @@ abstract final class Testi {
 
   /// Barra piano: spiegazione linea adattiva.
   static const String spiegaAdattiva =
-      'Linea adattiva: parte da dove sei adesso e divide quello che manca '
-      'sui giorni di lavoro rimasti. Va a scalini.';
+      'Linea adattiva: per ogni giorno mostra il massimo a cui puoi '
+      'arrivare, ricalcolato con quello che hai usato davvero. Va a scalini.';
 
   /// Impostazioni: titolo sezione linee.
   static const String titoloLinee = 'Linee grafico';
